@@ -1,63 +1,197 @@
+import mongoose from "mongoose";
+import asyncHandler from "express-async-handler";
 import Note from "../model/Note.js";
+import Book from "../model/BookModel.js";
+import User from "../model/userModel.js";
 
-export async function getAllNotes(req, res) {
-  try {
-    const notes = await Note.find().sort({createdAt: -1});
-    res.status(200).json(notes);
-  } catch (error) {
-    console.error("Error in getAllNotes controller", error);
-    res.status(500).json({ message: "Internal server error" });
+
+export const createNote = asyncHandler(async (req, res) => {
+  const { book, content } = req.body; // <— your frontend sends { book: bookId, content }
+  const userId = req.user.id;
+
+  if (!book || !mongoose.Types.ObjectId.isValid(book)) {
+    res.status(400);
+    throw new Error("Invalid book ID");
   }
-}
 
-export async function getNoteById(req, res) {
-  try {
-    const note = await Note.findById(req.params.id);
-    if(!note) return res.status(404).json({message: "Note not found"})
-        res.json(note)
-  } catch (error) {
-    console.error("Error in getNoteById controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-}
+  const note = await Note.create({
+    user: userId,
+    book,
+    content,
+  });
+
+  const populatedNote = await note.populate("user", "name email");
+  res.status(201).json(populatedNote);
+});
 
 
-export async function createNote(req, res) {
-  try {
-    const { title, content } = req.body;
-    const note = new Note({ title, content });
-    const savedNote = await note.save();
-    res.status(201).json(savedNote);
-  } catch (error) {
-    console.error("Error in createNote controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-}
+export const getNotesByBook = asyncHandler(async (req, res) => {
+  const { bookId } = req.params;
+  let bookObjectId;
 
-export async function updateNote(req, res) {
-  try {
-    const { title, content } = req.body;
-    const updatedNote = await Note.findByIdAndUpdate(req.params.id, {title, content},{
-        new: true,
+  if (mongoose.Types.ObjectId.isValid(bookId)) {
+    bookObjectId = new mongoose.Types.ObjectId(bookId);
+  } else {
+    const book = await Book.findOne({ slug: bookId });
+    if (!book) {
+      res.status(404);
+      throw new Error("Book not found");
     }
-    );
-    if(!updatedNote) return res.status(404).json({message:"Note not found"})
-    await Note.findByIdAndUpdate(req.params.id, { title, content });
-    res.status(200).json();
-  } catch (error) {
-    console.error("Error in updateNote controller", error);
-    res.status(500).json({ message: "Internal server error" });
+    bookObjectId = book._id;
   }
-}
 
-export async function deleteNote(req,res) {
-    try {
-        const deletedNote= await Note.findByIdAndDelete(req.params.id);
-         if(!deletedNote) return res.status(404).json({message:"Note not found"})
-            res.status(200).json({message:"note deleted succesfully"})
+  const notes = await Note.find({ book: bookObjectId })
+    .populate("user", "name email password")
+    .sort({ createdAt: -1 });
 
-    } catch (error) {
-        console.error("Error in  controller", error);
-        res.status(500).json({ message: "Internal server error" });
-    }
-}
+  res.status(200).json(notes);
+});
+
+export const toggleNoteLike = asyncHandler(async (req, res) => {
+  const noteId = req.params.noteId
+  const userId = req.user.id
+
+  const note = await Note.findById(noteId)
+  if (!note) {
+    res.status(404).json("Note not found")
+  }
+
+  const index = note.likes.indexOf(userId)
+  if (index === -1) {
+    note.likes.push(userId)
+  }
+  else {
+    note.likes.splice(index,1)
+  }
+
+  await note.save()
+
+  res.status(200).json({
+    success: true,
+    likes: note.likes.length,
+    userHasLikes: note.likes.includes(userId)
+  })
+})
+
+export const addReplyToNote = asyncHandler(async (req, res) => {
+  const { noteId } = req.params;
+  const { content } = req.body;
+  const userId = req.user.id;
+
+  if (!content || content.trim() === "") {
+    res.status(400);
+    throw new Error("Content is required");
+  }
+
+  const note = await Note.findById(noteId);
+  if (!note) {
+    res.status(404);
+    throw new Error("Note not found");
+  }
+
+  const reply = { user: userId, content, likes: [] };
+  note.replies.push(reply);
+  await note.save();
+
+  const populatedNote = await Note.findById(noteId)
+    .populate("user", "name email")
+    .populate("replies.user", "name email");
+
+  res.status(201).json(populatedNote);
+});
+
+export const toggleReplyLike = asyncHandler(async (req, res) => {
+  const { noteId, replyId } = req.params;
+  const userId = req.user.id;
+
+  const note = await Note.findById(noteId);
+  if (!note) {
+    res.status(404);
+    throw new Error("Note not found");
+  }
+
+  const reply = note.replies.id(replyId);
+  if (!reply) {
+    res.status(404);
+    throw new Error("Reply not found");
+  }
+
+  const index = reply.likes.indexOf(userId);
+  if (index === -1) {
+    reply.likes.push(userId);
+  } else {
+    reply.likes.splice(index, 1);
+  }
+
+  await note.save();
+
+  const populatedNote = await Note.findById(noteId)
+    .populate("user", "name email")
+    .populate("replies.user", "name email");
+
+  res.status(200).json(populatedNote);
+});
+
+
+export const getNotesByUser = asyncHandler(async (req, res) => {
+  const userId = req.user.id;
+
+  const notes = await Note.find({ user: userId })
+    .populate("book", "title slug author image")
+    .sort({ createdAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    notes,
+  });
+});
+
+export const updateNote = asyncHandler(async (req, res) => {
+  const { noteId } = req.params;
+  const { content } = req.body;
+  const userId = req.user.id;
+
+  const note = await Note.findById(noteId);
+  if (!note) {
+    res.status(404);
+    throw new Error("Note not found");
+  }
+
+  if (note.user.toString() !== userId) {
+    res.status(403);
+    throw new Error("Not authorized to update this note");
+  }
+
+  if (content !== undefined) note.content = content;
+
+  const updatedNote = await note.save();
+
+  res.status(200).json({
+    success: true,
+    note: updatedNote,
+  });
+});
+
+
+export const deleteNote = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user.id;
+
+  const note = await Note.findById(id);
+  if (!note) {
+    res.status(404);
+    throw new Error("Note not found");
+  }
+
+  if (note.user.toString() !== userId) {
+    res.status(403);
+    throw new Error("Not authorized to delete this note");
+  }
+
+  await note.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    message: "Note deleted",
+  });
+});

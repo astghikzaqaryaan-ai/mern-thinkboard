@@ -1,20 +1,30 @@
-/* single category container */
-
 .cat_single_container {
-    max-width: 1200px;
-    margin: 2rem auto 0;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.fxcdtk {
+    width: 100%;
+    right: 0;
+    margin: 2.5rem 1rem 0 1rem;
+}
+
+.fxcdtk a {
+    font-size: 17px;
+    color: var(--text-primary);
 }
 
 .padding-shelf {
-    max-width: 1200px;
-    margin: 4rem 0;
+    max-width: 1300px;
+    margin: 2rem 0;
     background-color: var(--round-padd);
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
-    border-top-left-radius: 30px;
-    border-top-right-radius: 30px;
     display: grid;
     padding-left: 1.5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
@@ -22,7 +32,6 @@
 .before-element {
     position: relative;
     padding-left: 10px;
-    margin-left: 2rem;
     text-decoration: none;
 
 }
@@ -30,7 +39,7 @@
 .before-element::before {
     content: '';
     display: inline-block;
-    background-color: var(--footer-color);
+    background-color: #373669;
     height: 20px;
     width: 4px;
     position: absolute;
@@ -43,7 +52,11 @@
     display: flex;
     text-align: start;
     height: 120px;
-    border-radius: 7px 7px 7px 7px;
+    position: relative;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin: 0 1rem;
+    background-color: var(--items-background);
 }
 
 .action-card {
@@ -51,40 +64,6 @@
     gap: 1.5rem;
 }
 
-.book-cardie img {
-    width: 80px;
-    height: auto;
-    border-radius: 12px;
-}
-
-.book-cardie-content {
-    height: 150px;
-}
-
-.book-cardie-content h5 {
-    font-family: "Noto Sans JP", sans-serif;
-    font-size: 15px;
-    margin: 0 0 0 1rem;
-}
-
-.book-cardie-content p {
-    font-family: "Noto Sans JP", sans-serif;
-    font-size: 13px;
-    margin: 0.4rem 0 0 1rem;
-}
-
-.book-cardie-content h5,
-.book-cardie-content p {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    /* number of lines to show (try 1 or 2) */
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    word-break: break-word;
-    /* keeps long words from breaking layout */
-    max-width: 100%;
-}
 
 .action-card {
     margin: 1.5rem 2.5rem 1rem 6rem;
@@ -93,12 +72,16 @@
 }
 
 .view-button {
-    position: relative;
+    color: var(--white-color);
+    position: absolute;
     width: 8rem;
     height: 3rem;
     border-radius: 9px;
     border-style: none;
     background-color: var(--secondary);
+    margin: 0.5rem;
+    right: 0;
+    bottom: 0;
 }
 
 .view-button:hover {
@@ -119,7 +102,6 @@
 }
 
 .book-cardie-content i {
-    color: black;
     font-size: 2rem;
 }
 
@@ -138,21 +120,16 @@
 
 
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
     .padding-shelf {
         grid-template-columns: repeat(2, 1fr);
+        padding: 0 8px;
     }
+
 }
 
-@media (max-width: 600px) {
+@media (max-width: 800px) {
     .padding-shelf {
         grid-template-columns: 1fr;
     }
 }
-
-
-
-
-
-
-

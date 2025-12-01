@@ -1,17 +1,25 @@
 import express from "express"
-import { getAllNotes,createNote, updateNote, deleteNote, getNoteById } from "../controllers/notesContoller.js";
 const router = express.Router();
+import { createNote, updateNote, deleteNote, getNotesByBook, getNotesByUser, toggleNoteLike, addReplyToNote, toggleReplyLike } from "../controllers/notesContoller.js";
+import { verifyJWT } from "../middleware/verifyJWT.js";
 
-router.get("/",getAllNotes);
+router.get("/book/:bookId", getNotesByBook);
 
-router.get("/:id",getNoteById);
+router.use(verifyJWT);
+
+router.get("/user", getNotesByUser);
 
 router.post("/", createNote);
 
-router.put("/:id",updateNote);
+router.put("/:id", updateNote);
 
-router.delete("/:id",deleteNote);
+router.delete("/:id", deleteNote);
 
+router.put("/like/:noteId", toggleNoteLike);
+
+router.post("/reply/:noteId", addReplyToNote);
+
+router.put("/reply/like/:noteId/:replyId", toggleReplyLike);
 
 
 export default router

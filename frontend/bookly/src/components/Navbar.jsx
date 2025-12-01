@@ -1,512 +1,278 @@
 import "../styles/Navbar.css";
-import { useEffect } from "react";
+import "../styles/Dashboard.css";
+import { useEffect, useRef, useState } from "react";
+import CategoriesDropdown from "./CategoriesDropdown";
+import { useDispatch, useSelector } from "react-redux";
+import { setLanguage } from "../features/language/langSlice";
+import { useNavigate, useLocation, Link } from "react-router-dom"
+import { selectCurrentUser, selectCurrentToken } from "../features/auth/authSlice"
+import { useSendLogoutMutation } from '../features/auth/authApiSlice'
+import { useTranslation } from "react-i18next";
+import { ChevronDown, Menu, User } from 'lucide-react';
+import { X } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
+import { toggleTheme, selectThemeMode } from "../features/theme/themeSlice";
+import { Moon, Sun } from "lucide-react";
+import { House } from 'lucide-react';
+import { BookCopy } from 'lucide-react';
+import { EqualApproximately } from 'lucide-react';
+import { HandCoins } from 'lucide-react';
+import { Library } from 'lucide-react';
+
 
 export default function Navbar() {
+  const [isLight, setIsLight] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+  const user = useSelector(selectCurrentUser)
+  const token = useSelector(selectCurrentToken)
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const { t } = useTranslation(["navbar"]);
+
+  const dispatch = useDispatch();
+  const mode = useSelector(selectThemeMode);
+  const currentLang = useSelector((state) => state.language.lang);
+
+  const languageOptions = [
+    { code: "hy", label: "Հայ" },
+    { code: "en", label: "Eng" },
+    { code: "ru", label: "Рус" }
+  ];
+
+  const handleSelect = (langCode) => {
+    dispatch(setLanguage(langCode));
+    setIsOpen(false);
+    setTimeout(() => setShowDropdown(false), 300);
+  };
+
+  const toggleDropdown = () => {
+    if (isOpen) {
+      setIsOpen(false);
+      setTimeout(() => setShowDropdown(false), 300);
+    } else {
+      setShowDropdown(true);
+      setIsOpen(true);
+    }
+  };
+
   useEffect(() => {
-    const toggle = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('nav-menu');
-    const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
-    const desktopLight = document.querySelector(".light-text.desktop-btn");
-    const desktopDark = document.querySelector(".dark-text.desktop-btn");
-    const mobileLight = document.querySelector(".light-text.mobile-btn");
-    const mobileDark = document.querySelector(".dark-text.mobile-btn");
-
-    if (!toggle || !navMenu) return;
-
-    // ----------------- Toggle Menu -----------------
-    const toggleMenu = () => {
-      navMenu.classList.toggle('show-menu');
-      toggle.classList.toggle('show-icon');
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+        setTimeout(() => setShowDropdown(false), 300);
+      }
     };
-    toggle.addEventListener('click', toggleMenu);
 
-    // ----------------- Close menu on link click -----------------
-    const navLinks = navMenu.querySelectorAll(".nav_link");
-    navLinks.forEach(link => {
-      link.addEventListener("click", (e) => {
-        if (!link.classList.contains("dropdown-toggle") && link.dataset.noClose !== "true") {
-          navMenu.classList.remove("show-menu");
-          toggle.classList.remove("show-icon");
-        }
-      });
-    });
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-    // ----------------- Close menu on outside click -----------------
-    const outsideClickHandler = (e) => {
+
+  useEffect(() => {
+    const navMenu = document.getElementById("nav-menu");
+    const toggle = document.getElementById("nav-toggle");
+
+    if (!navMenu || !toggle) return;
+
+    const handleToggle = (e) => {
+      setIsMenuOpen((prev) => !prev);
+      navMenu.classList.toggle("show-menu");
+      toggle.classList.toggle("show-icon");
+    };
+    toggle.addEventListener("click", handleToggle);
+
+    const handleOutsideClick = (e) => {
       if (!navMenu.contains(e.target) && !toggle.contains(e.target)) {
+        setIsMenuOpen(false);
         navMenu.classList.remove("show-menu");
         toggle.classList.remove("show-icon");
       }
     };
-    document.addEventListener("click", outsideClickHandler);
+    document.addEventListener("click", handleOutsideClick);
 
-    // ----------------- Dropdowns -----------------
-    dropdownToggles.forEach(dt => {
-      dt.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const dropdown = this.nextElementSibling;
-        if (dropdown) dropdown.classList.toggle('show');
-        this.classList.toggle('active');
-      });
-    });
-
-    const dropdownOutsideHandler = (e) => {
-      dropdownToggles.forEach(dt => {
-        const dropdown = dt.nextElementSibling;
-        if (!dt.contains(e.target) && !dropdown.contains(e.target)) {
-          dropdown.classList.remove('show');
-          dt.classList.remove('active');
-        }
-      });
-    };
-    document.addEventListener('click', dropdownOutsideHandler);
-
-    // ----------------- Theme -----------------
-    const lightTheme = {
-      primary: "#F8F9FD",
-      secondary: "#89AAE6",
-      textPrimary: "#101828",
-      textSecondary: "#667085",
-      dropdownBg: "rgb(252, 253, 251)",
-      white: "#fff",
-      shadow: "rgba(32, 7, 65, 0.14)",
-      background: "#fff",
-      container1: "#EFE5DC",
-      searchinput: "rgba(0,0,0,0.5)",
-      bgcsearch: "#fff",
-      linecl: "#EDEDED",
-      bckg: "#fff",
-      itemsbackground: "#fff",
-      searchForm: "#2A2D45"
-    };
-
-    const darkTheme = {
-      primary: "#1c1c1c",
-      secondary: "#89AAE6",
-      textPrimary: "#fff",
-      textSecondary: "#ccc",
-      dropdownBg: "#1a1a1a",
-      white: "#2F2B43",
-      shadow: "rgba(0,0,0,0.5)",
-      background: "#2F2B43",
-      container1: "#1c1c1c",
-      searchinput: "#bebebe",
-      bgcsearch: "#111",
-      linecl: "#667085",
-      bckg:"#111",
-      itemsbackground: "#1c1c1c",
-      searchForm: "#1C1832"
-    };
-
-    function setTheme(theme) { 
-      const root = document.documentElement;
-      Object.keys(theme).forEach(key => {
-        root.style.setProperty(`--${key}`, theme[key]);
-      });
-    }
-
-    [desktopLight, mobileLight].forEach(btn => {
-      if (!btn) return;
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setTheme(lightTheme);
-        document.querySelectorAll(".light-text").forEach(b => b.classList.add("active"));
-        document.querySelectorAll(".dark-text").forEach(b => b.classList.remove("active"));
-      });
-    });
-
-    [desktopDark, mobileDark].forEach(btn => {
-      if (!btn) return;
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setTheme(darkTheme);
-        document.querySelectorAll(".dark-text").forEach(b => b.classList.add("active"));
-        document.querySelectorAll(".light-text").forEach(b => b.classList.remove("active"));
-      });
-    });
-
-     // Cleanup
     return () => {
-      toggle.removeEventListener('click', toggleMenu);
-      document.removeEventListener("click", outsideClickHandler);
-      document.removeEventListener("click", dropdownOutsideHandler);
-      dropdownToggles.forEach(dt => dt.replaceWith(dt.cloneNode(true))); 
-      [desktopLight, mobileLight, desktopDark, mobileDark].forEach(btn => {
-        if (!btn) return;
-        btn.replaceWith(btn.cloneNode(true)); 
-      });
+      toggle.removeEventListener("click", handleToggle);
+      document.removeEventListener("click", handleOutsideClick);
     };
-
   }, []);
 
+  const goBack = () => {
+    navigate(-1);
+  }
+  
+  return (
+    <header className="header">
+      <div className="navigation">
+        <div className="navigation-left">
+          <a href="#" className=" logo-img">Bookly</a>
+          <div className="lang-dropdown" ref={dropdownRef}>
+            <button className="lang-btn" onClick={toggleDropdown}>
+              {languageOptions.find(l => l.code === currentLang)?.label || "Lang"}
+              < ChevronDown size={13} />
+            </button>
+            {showDropdown && (
+              <ul className={`dropdown-menu ${isOpen ? "open" : "close"}`}>
+                {languageOptions.map((lang, index) => (
+                  <li
+                    key={lang.code}
+                    className="dropdown-item"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                    onClick={() => handleSelect(lang.code)}
+                  >
+                    {lang.label}
+                  </li>
+                ))}
+              </ul>
+
+            )}
+          </div>
+        </div>
+        <ul className={`nav_menu ${isMenuOpen ? "show-menu" : ""}`} id="nav-menu">
 
 
-    return (
-     <header className="header">
-  <nav className="container">
-    <div className="navigation">
-      <a href="#" className="nav_logo logo-img">Bookly</a>
-      <ul className="nav_menu" id="nav-menu">
-        {/* <a href="#" class="logo">
-              <img src="svg" alt="Logo">
-          </a> */}
-        {/* <div class="nav__toggle" id="nav-toggle">
-              <i class="ri-menu-line nav__burger"></i>
-              <i class="ri-close-line nav__close"></i>
-          </div> */}
-        <li className="nav_list">
-          <a href="index.html" className="nav_link">
-            <span className="active">Home</span>
-          </a>
-        </li>
-        <li className="nav_list" data-no-close="true">
-          <button className="nav_link dropdown-toggle">
-            <span>Categories </span>
-            <i className="ri-arrow-drop-down-line dropdown-icon" />
-          </button>
-          <div className="dropdown">
-            <div className="dropdown-inner">
-              {/* 1 */}
-              <div className="dropdown-item">
-                <h3 className="item-heading"> Categories</h3>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="CategorySingle.jsx" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <span className="info-badge">New</span>
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
+          <li className="nav_list bg-light">
+            <a href="/" className="nav_link">
+              <div className="float-left">
+                <House className="hd-irss" size={20} />
+                <span className="active">{t("home")}</span>
               </div>
-              {/* 2 */}
-              <div className="dropdown-item">
-                <h3 className="item-heading"> Categories</h3>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
+            </a>
+          </li>
+          {token ? (
+            <li className="nav_list bg-light">
+              <Link to="/dash"
+                state={{ tab: "created" }}
+                className="nav_link">
+                <div className="float-left">
+                  <Library className="hd-irss" size={20} />
+                  <span>{t("collections")}</span>
                 </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <span className="info-badge">New</span>
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
+              </Link>
+            </li>
+          ) : null
+          }
+          <CategoriesDropdown title={t("categories")} />
+
+          <li className="nav_list bg-light">
+            <a href="/" className="nav_link">
+              <div className="float-left">
+                < EqualApproximately className="hd-irss" size={24} />
+                <span>{t("about")}</span>
               </div>
-              {/* 3 */}
-              <div className="dropdown-item">
-                <h3 className="item-heading"> Categories</h3>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
+            </a>
+          </li>
+          <hr className="hr-set" />
+          <li className="nav_list bg-light">
+            <div
+              onClick={() => dispatch(toggleTheme())}
+              className="theme-toggle-btn nav_link"
+            > <div className="float-left">
+                <div
+                  style={{
+                    marginRight: "10px",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center"
+                  }}
+                >
+                  {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
                 </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <span className="info-badge">New</span>
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                  </div>
-                  <div className="item-list-info">
-                    <a href="adventure.html" className="item-link">Adventure</a>
-                  </div>
-                </div>
+                <p
+                  style={{
+                    fontSize: "16px",
+                    margin: "0px",
+                    fontFamily: "var(--font-primary)"
+                  }}
+                > {mode === "dark" ? "dark" : "light"}</p>
               </div>
             </div>
-          </div>
-        </li>
-        <li className="nav_list">
-          <a href="#" className="nav_link">
-            <span>About</span>
-          </a>
-        </li>
-        <li className="nav_list">
-          <a href="donate.html" className="nav_link">
-            <span>Donate</span>
-          </a>
-        </li>
-        <li className="nav_list">
-          <a href="contact.html" className="nav_link">
-            <span>Contact</span>
-          </a>
-        </li>
-        <hr className="hr-set" />
-        <li className=" menu-set nav_list_dropdown">
-          <a href="#" className="dropdown-toggle">
-            <svg xmlns="http://www.w3.org/2000/svg" width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-settings2-icon lucide-settings-2"><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx={17} cy={17} r={3} /><circle cx={7} cy={7} r={3} /></svg>
-          </a>
-          <div className="commit">
-            <div className="dropdown-settings-inner">
-              {/* Theme */}
-              <div className="dropdown-item">
-                <h3 className="item-heading">Theme</h3>
-                <div className="item-list">
-                  <div className="item-circle">
-                    <i className="ri-sun-line" />
+          </li>
+          {!token ? (
+            <>
+              <li className="nav_list bg-action bg-none">
+                <a href="/signup" className="nav_link center">
+                  <div className="flex-center">
+                    <span style={{ color: "white" }}>{t("signup")}</span>
                   </div>
-                  <div className="item-list-info">
-                    <button className="light-text mobile-btn active">Light</button>
+                </a>
+              </li>
+              <li className="nav_list bg-light bg-none">
+                <a href="/login" className="nav_link center">
+                  <div className="flex-center">
+                    <span style={{ fontWeight: "500" }}>{t("login")}</span>
                   </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-circle">
-                    <i className="ri-moon-line" />
-                  </div>
-                  <div className="item-list-info">
-                    <button className="dark-text mobile-btn">Dark</button>
-                  </div>
-                </div>
+                </a>
+              </li>
+            </>
+          ) : null}
+        </ul>
+        <div className="nav_left">
+          {token ? (
+            <>
+
+            </>
+          ) : (
+            <>
+              <Link to="/signup" className="btn nav_action" id="btn-signin">
+                {t("signup")}</Link>
+              <Link to="/login" className="btn-primary nav_action" id="btn-signin">
+                {t("login")}</Link>
+            </>
+          )}
+          <div className="flex-center gap-4">
+            {token ? (<>
+              <Link to="/dash" className="user-profile-mobile">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaDcWINhPeAMFcQ5yD2-ft-VPhNhHzLqWppA&s" alt="User Avatar" className="avatar-mobile" />
+              </Link>
+            </>) : (<>
+              <div>
+                <a href="/signup"><svg xmlns="http://www.w3.org/2000/svg" width={26} height={26} color="var(--text-primary)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user acc-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx={12} cy={7} r={4} /></svg></a>
               </div>
-              {/* Language */}
-              <div className="dropdown-item">
-                <h3 className="item-heading">Language</h3>
-                <div className="item-list">
-                  <div className="item-circle">
-                    <i className="ri-global-line" />
-                  </div>
-                  <div className="item-list-info ">
-                    <h4>English</h4>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-circle">
-                    <i className="ri-translate-2" />
-                  </div>
-                  <div className="item-list-info">
-                    <h4>Հայերեն</h4>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-circle">
-                    <i className="ri-translate-2" />
-                  </div>
-                  <div className="item-list-info">
-                    <h4>Russian</h4>
-                  </div>
-                </div>
-              </div>
+            </>)}
+            <div className="nav_toggle" id="nav-toggle">
+              <Menu size={26} className={`nav_burger ${isMenuOpen ? "rotate" : ""}`} />
+              <X size={24} className={`nav_close ${isMenuOpen ? "rotate" : ""}`} />
             </div>
           </div>
-        </li>
-      </ul>
-      {/* Actions group */}
-      <div className="nav_action">
+        </div>
+        {/* <div className="nav_action">
+         <button
+        onClick={() => setIsLight(!isLight)}
+        className="theme-toggle-btn"
+      >
+        {isLight ? <Sun size={24} /> : <Moon size={24} />}
+      </button>
         <li className="nav_list_dropdown sett">
           <a href="#" className="dropdown-toggle">
-            <svg xmlns="http://www.w3.org/2000/svg" width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-settings2-icon lucide-settings-2"><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx={17} cy={17} r={3} /><circle cx={7} cy={7} r={3} /></svg>
+             
           </a>
-          <div className="dropdown-settings">
-            <div className="dropdown-settings-inner">
-              {/* Theme */}
-              <div className="dropdown-item">
-                <h3 className="item-heading">Theme</h3>
-                <div className="item-list">
-                  <div className="item-img">
-                    <i className="ri-sun-line" />
-                  </div>
-                  <div className="item-list-info">
-                    <button className="light-text desktop-btn active">Light</button>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                    <i className="ri-moon-line" />
-                  </div>
-                  <div className="item-list-info">
-                    <button className="dark-text desktop-btn">Dark</button>
-                  </div>
-                </div>
-              </div>
-              {/* Language */}
-              <div className="dropdown-item">
-                <h3 className="item-heading">Language</h3>
-                <div className="item-list">
-                  <div className="item-img">
-                    <i className="ri-global-line" />
-                  </div>
-                  <div className="item-list-info ">
-                    <h4>English</h4>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                    <i className="ri-translate-2" />
-                  </div>
-                  <div className="item-list-info">
-                    <h4>Հայերեն</h4>
-                  </div>
-                </div>
-                <div className="item-list">
-                  <div className="item-img">
-                    <i className="ri-translate-2" />
-                  </div>
-                  <div className="item-list-info">
-                    <h4>Russian</h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </li>
         <div>
-          <a href="#"><svg xmlns="http://www.w3.org/2000/svg" width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user acc-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx={12} cy={7} r={4} /></svg></a>
+          <a href="/auth"><svg xmlns="http://www.w3.org/2000/svg" width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user acc-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx={12} cy={7} r={4} /></svg></a>
         </div>
-        <a href="#" className="btn" id="btn-login">Sign up</a>
-        <a href="#" className="btn-primary" id="btn-signin">
-          Log in</a>
-        <div className="nav_toggle" id="nav-toggle">
-          <i className="ri-menu-line nav_burger" />
-          <i className="ri-close-line nav_close" />
-        </div>
+        <Link to="/signup" className="btn-primary" id="btn-signin">
+          Sign up</Link>
+        <Link to="/login" className="btn-primary" id="btn-signin">
+          Log in</Link>
+       <div className="nav_toggle" id="nav-toggle">
+  <i className={`ri-menu-line nav_burger ${isMenuOpen ? "rotate" : ""}`} />
+  <i className={`ri-close-line nav_close ${isMenuOpen ? "rotate" : ""}`} />
+</div>
+      </div> */}
       </div>
-    </div>
-  </nav>
-</header>
+      <div style={{ position: "relative" }}>
+        {location.pathname !== "/" && (
+          <div onClick={goBack} className="arrow-back">
+            <ChevronLeft />
+          </div>
+        )}
+      </div>
+    </header>
 
-    );
+  );
 }
+

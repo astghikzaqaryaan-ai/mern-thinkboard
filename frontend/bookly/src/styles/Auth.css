@@ -1,0 +1,362 @@
+@import url("https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css");
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
+
+.auth-body {
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  background-color: var(--f2f2f2);
+  font-family: var(--font-primary);
+}
+
+.auth-body a {
+  text-decoration: none;
+  color: var(--black-color);
+  transition: var(--transition-3s);
+}
+
+.auth-body a:hover {
+  text-decoration: underline;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 600px;
+  margin: 1.25rem 0;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--background-color);
+  border-radius: 15px;
+  padding: 56px;
+  transition: var(--transition-3s);
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.form-header {
+  top: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.titles {
+  font-weight: 600;
+  margin: 0 0 2rem 0;
+  font-size: 3rem;
+  font-family: var(--font-accent);
+}
+
+
+
+.login-form,
+.register-form {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  transition: var(--transition-3s);
+}
+
+.register-form {
+  left: 150%;
+  opacity: 0;
+}
+
+.input-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 40px;
+}
+
+.input-field {
+  width: 100%;
+  height: 47px;
+  font-size: 16px;
+  background: var(--light-blue);
+  color: var(--text-primary);
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  outline: none;
+  transition: var(--transition-3s);
+}
+
+.input-field:focus {
+  border: 1px solid var(--dark-blue);
+}
+
+label {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  border-radius: 7px;
+  color: var(--text-primary);
+  transition: 0.2s;
+  cursor: text;
+  padding: 0;
+  font-size: 17px;
+}
+
+.input-field:focus~label,
+.input-field:valid~label {
+  top: -30%;
+  font-size: 16px;
+  border-radius: 7px;
+  color: var(--text-primary);
+  padding: 0;
+}
+
+.input-field:valid~label {
+  color: var(--text-primary);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+.form-cols {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 15px;
+}
+
+.btn-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  background-color: var(--dark-blue);
+  color: var(--white-color);
+  font-size: 16px;
+  font-weight: 500;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: var(--transition-3s);
+  text-decoration: none;
+}
+
+.btn-submit:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.btn-submit:hover {
+  gap: 15px;
+}
+
+.btn-submit i {
+  font-size: 20px;
+}
+
+.switch-form-login,
+.switch-form-register {
+  display: flex;
+  justify-content: center;
+}
+
+.switch-form-login button,
+.switch-form-register button {
+  font-weight: 500;
+  border-radius: 30px;
+  padding: 0.5rem 2.5rem;
+  position: relative;
+  text-decoration: none;
+  background-color: var(--dark-blue);
+  border: none;
+  background-color: none;
+  font-size: 17px;
+}
+
+
+.login-form,
+.register-form {
+  position: absolute;
+  transition: all 0.5s ease;
+  opacity: 0;
+  left: 100%;
+}
+
+.login-form.visible {
+  left: 50%;
+  opacity: 1;
+}
+
+.register-form.visible {
+  left: 50%;
+  opacity: 1;
+}
+
+.wrapper.register-active {
+  height: 600px;
+}
+
+.wrapper.login-active {
+  height: 585px;
+}
+
+.title-login,
+.title-register {
+  transition: all 0.5s ease;
+}
+
+.title-login.active {
+  top: 50%;
+  opacity: 1;
+}
+
+.title-login:not(.active) {
+  top: -60px;
+  opacity: 0;
+}
+
+.title-register.active {
+  top: 0;
+  opacity: 1;
+}
+
+.title-register:not(.active) {
+  top: 50px;
+  opacity: 0;
+}
+
+.btn-google-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 35px;
+}
+
+
+.btn-google {
+  display: flex;
+  font-size: 15px;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--light-blue);
+  border: 1px solid var(--line-cl);
+  border-radius: 6px;
+  width: 300px;
+  height: 50px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.google-icon {
+  width: 25px;
+  height: 25px;
+  margin-right: 10px;
+}
+
+.have-an-account {
+  font-size: 14px;
+  display: flex;
+  justify-content: center;
+  margin: 2rem 1rem 1rem;
+}
+
+.modal-footer {
+  position: relative;
+  flex-basis: 100%;
+  flex-grow: 1;
+  padding: 16px;
+  text-align: center;
+  line-height: 1.7em;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.link {
+  display: inline-block;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer !important;
+  position: relative;
+  transition: color 0.1s;
+  font-size: 14px;
+}
+
+.link-login {
+  font-size: 17px;
+  margin-left: 6px;
+  color: var(--blue) !important;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.icon-auth {
+  background: transparent;
+  color: white;
+}
+
+.remember-me {
+  font-size: 15px;
+}
+
+
+.password-box {
+  position: relative;
+}
+
+.password-input {
+  padding-right: 3rem;
+}
+
+.eye-toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.eye-toggle svg {
+  color: var(--secondary-color);
+  vertical-align: middle;
+}
+
+@media only screen and (max-width: 1200px) {
+  .auth-body {
+    background-color: var(--f2f2f2);
+  }
+
+  .wrapper {
+    margin: 0;
+    padding: 56px 20px;
+    border-radius: 0px;
+  }
+
+  .titles {
+    font-size: 2rem;
+  }
+}

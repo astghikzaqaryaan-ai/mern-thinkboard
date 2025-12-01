@@ -6,6 +6,6 @@ export const connectDB = async() => {
          console.log("MONGODB CONNECTED");
     } catch (error) {
         console.error("error conecting mongodb", error);
-        process.exit(1); //exit with failure
+        process.exit(1); 
     }
 }

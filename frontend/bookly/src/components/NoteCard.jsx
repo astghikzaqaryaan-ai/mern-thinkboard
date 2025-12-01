@@ -1,10 +1,10 @@
 import React from 'react'
-import { Link } from 'react-router';
+import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { SquarePen } from 'lucide-react';
 import "../styles/NoteHome.css";
 import { formatDate } from '../lib/utils';
-import api from '../lib/axios'
+import {api} from '../lib/axios'
 import toast from 'react-hot-toast'
 
 const NoteCard = ({note,setNotes}) => {
@@ -14,7 +14,7 @@ const NoteCard = ({note,setNotes}) => {
        if(!window.confirm("Are you sure you want to delete this note?")) return;
   
        try {
-          await api.delete(`/notes/${id}`)
+          await api.delete(`notes/${id}`)
           setNotes((prev) => prev.filter(note => note._id!=id))
           toast.success("Note Deleted successfuly")
        } catch (error) {
@@ -23,7 +23,7 @@ const NoteCard = ({note,setNotes}) => {
        }
     }
   return (
-    <Link to={`/note/${note._id}`}>
+    <Link to={`note/${note._id}`}>
        <div className="card">
               <h2>{note.title}</h2>
               <p>{note.content}</p>
